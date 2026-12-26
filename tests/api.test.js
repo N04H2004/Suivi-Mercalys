@@ -126,3 +126,12 @@ test('relevés mal formés refusés', async () => {
     assert.equal((await va('releve', { suivi: 'valorisation', releve: { ...RELEVE, ...x } }, c)).statut, 400, JSON.stringify(x));
   assert.equal((await va('releve', { suivi: '__proto__', releve: RELEVE }, c)).statut, 400);
 });
+
+test('un relevé identique renvoyé ne laisse pas de trace, un relevé corrigé remplace', async () => {
+  const c = await installe(), envoie = r => va('releve', { suivi: 'valorisation', releve: r }, c);
+  assert.equal((await envoie(RELEVE)).inchange, undefined);
+  assert.equal((await envoie(RELEVE)).inchange, true);
+  assert.equal((await envoie({ ...RELEVE, valeur: 11 })).inchange, undefined);
+  assert.deepEqual((await va('donnees', null, c)).releves.valorisation.map(r => r.valeur), [11]);
+  assert.equal((await va('admin', null, c)).journal.filter(j => j.quoi.startsWith('Relevé')).length, 2);
+});

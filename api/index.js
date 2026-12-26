@@ -1,5 +1,5 @@
 // Toute l'API : /api?a=<action>. Les actions qui modifient passent par POST.
-import { avecBase, champs, compte, ecris, ecrisChamp, efface, effaceChamp, journal, lis, lisJournal, prends, reglages } from '../lib/base.js';
+import { avecBase, champs, compte, ecris, ecrisChamp, efface, effaceChamp, journal, lis, lisChamp, lisJournal, prends, reglages } from '../lib/base.js';
 import { Refus, alea, cleValide, COOKIE_VIDE, egal, empreinte, fermeSession, hache, limite, lisCompte,
   ouvreSession, session, verifie } from '../lib/securite.js';
 import { SUIVIS, estItm, valide } from '../lib/releves.js';
@@ -154,7 +154,9 @@ const POST = {
   async releve({ req, corps }) {
     const qui = await cleValide(req) ? 'coworks' : (await administre(req)).id;
     const r = valide(corps.suivi, corps.releve);
-    await ecrisChamp('releves:' + corps.suivi, r.date, JSON.stringify(r));
+    const groupe = 'releves:' + corps.suivi, texte = JSON.stringify(r);
+    if (await lisChamp(groupe, r.date) === texte) return { date: r.date, valeur: r.valeur, inchange: true };
+    await ecrisChamp(groupe, r.date, texte);
     await journal(qui, `Relevé ${corps.suivi} du ${r.date}`);
     return { date: r.date, valeur: r.valeur };
   },

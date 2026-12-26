@@ -36,7 +36,7 @@ def main(args):
                 recu = json.load(rep)
             if (recu["date"], recu["valeur"]) != (r["date"], r["valeur"]):
                 raise ValueError(f"réponse inattendue : {recu}")
-            print("OK", suivi, recu["date"], "| valeur", recu["valeur"])
+            print("OK", suivi, recu["date"], "| valeur", recu["valeur"], "(déjà présent)" if recu.get("inchange") else "(nouveau)")
         except urllib.error.HTTPError as e:
             echecs += 1
             print("ERREUR", suivi, r.get("date"), "| HTTP", e.code, e.read().decode(errors="replace")[:300])
