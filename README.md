@@ -4,8 +4,7 @@ Web app **Pilotage magasin** : valeur du stock, stock sans vente, marge et point
 par 3 coworks qui lisent Mercalys. Accès réservé aux personnes invitées.
 
 ```
-Mercalys → cowork → Excel → scripts/releve.py → base de l'artefact Claude (privé)
-        → synchronisation dans le cloud (scripts/envoyer.py) → web app
+Mercalys → cowork → Excel → scripts/releve.py → scripts/envoyer.py → web app
 ```
 
 **Ce dépôt est public : n'y mettre aucun chiffre du magasin, aucune clé, aucun mot de passe.**
@@ -30,7 +29,8 @@ Mercalys → cowork → Excel → scripts/releve.py → base de l'artefact Claud
   compte déconnecte tous les appareils.
 - Blocage de 15 minutes après 10 essais ratés. Journal des connexions et des envois.
 - Deux rôles : membre (consulter, cocher les articles) et administrateur.
-- La clé des coworks permet seulement d'envoyer des relevés, pas de les lire.
+- La clé des coworks est dans un fichier de la machine du magasin. Elle permet seulement d'envoyer ou de
+  remplacer des relevés, pas de les lire. En cas de doute, la remplacer dans la page **Compte**.
 - Les pages ne contiennent aucun chiffre avant la connexion et n'appellent aucun service tiers.
 
 ## Le code

@@ -1,36 +1,55 @@
 """Envoie des relevés à la web app Pilotage magasin.
 
-  python3 -I envoyer.py https://<app>.vercel.app <suivi> FICHIER [FICHIER...]
+  python3 -I envoyer.py https://<app>.vercel.app <suivi> FICHIER_CLE RELEVES
 
-FICHIER : un relevé écrit par releve.py, ou un export de la base de l'artefact
-(un document JSON par ligne, avec le relevé dans « data »).
-La clé des coworks est lue dans la variable CLE_PILOTAGE. Dans une session Claude dans le cloud,
-elle est ajoutée par le réseau : laisser la variable vide.
+FICHIER_CLE : fichier texte contenant seulement la clé des coworks. Elle n'est jamais affichée.
+RELEVES : un relevé écrit par releve.py, ou son dossier releves_<suivi> (les 10 derniers jours sont
+envoyés, ce qui rattrape un envoi manqué ; un relevé déjà présent est sans effet).
 """
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
 
 
+def arret(texte):
+    sys.exit("ERREUR : " + texte)
+
+
+def lis_cle(chemin):
+    try:
+        with open(chemin, encoding="utf-8-sig") as f:
+            cle = f.read().strip()
+    except (OSError, ValueError):
+        arret("fichier de la clé introuvable ou illisible")
+    if not re.fullmatch(r"pm_[A-Za-z0-9_-]{20,}", cle):
+        arret("le fichier de la clé ne contient pas une clé valable (elle commence par pm_)")
+    return cle
+
+
 def releves(chemin):
-    with open(chemin, encoding="utf-8") as f:
-        for ligne in f:
-            if ligne.strip():
-                d = json.loads(ligne)
-                yield d["data"] if "data" in d else d
+    if os.path.isdir(chemin):
+        fichiers = [os.path.join(chemin, n) for n in sorted(os.listdir(chemin)) if n.endswith(".json")][-10:]
+    else:
+        fichiers = [chemin]
+    if not fichiers:
+        arret("aucun relevé à envoyer")
+    for fichier in fichiers:
+        with open(fichier, encoding="utf-8") as f:
+            yield json.load(f)
 
 
 def main(args):
-    if len(args) < 3 or not args[0].startswith(("https://", "http://localhost")):
+    if len(args) != 4 or not args[0].startswith(("https://", "http://localhost")):
         sys.exit(__doc__)
-    url, suivi, fichiers = args[0].rstrip("/") + "/api?a=releve", args[1], args[2:]
+    url, suivi, cle = args[0].rstrip("/") + "/api?a=releve", args[1], lis_cle(args[2])
     echecs = 0
-    for r in (r for f in fichiers for r in releves(f)):
+    for r in releves(args[3]):
         req = urllib.request.Request(url, json.dumps({"suivi": suivi, "releve": r}).encode(), {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + (os.environ.get("CLE_PILOTAGE") or "pm_ajoutee-par-le-reseau")})
+            "Authorization": "Bearer " + cle})
         try:
             with urllib.request.urlopen(req, timeout=30) as rep:
                 recu = json.load(rep)

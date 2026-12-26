@@ -4,8 +4,7 @@
   python3 -I releve.py nonvendus    "Stocks non vendus 6 mois - PDV XXXXX.xlsx" SORTIE
   python3 -I releve.py marge        "Marge théorique 12 mois - PDV XXXXX.xlsx"  SORTIE
 
-Écrit SORTIE/releves_<suivi>/<AAAA-MM-JJ>.json, à enregistrer tel quel dans la base de l'app
-sous le chemin releves_<suivi>/<AAAA-MM-JJ>. --tout : tous les jours de l'historique, pas
+Écrit SORTIE/releves_<suivi>/<AAAA-MM-JJ>.json, à envoyer à l'app avec envoyer.py. --tout : tous les jours de l'historique, pas
 seulement le dernier. Le script lit les classeurs et ne les modifie jamais.
 """
 import datetime as D
