@@ -37,7 +37,7 @@ async function invite(id, details) {
 /** Dit pourquoi le code manque, sans jamais montrer sa valeur. */
 function codeAbsent(code) {
   if (code) return `CODE_INSTALLATION est trop court dans Vercel : ${code.length} caractères reçus, il en faut 10.`;
-  const proche = Object.keys(process.env).find(k => /instal/i.test(k) && k !== 'CODE_INSTALLATION');
+  const proche = Object.keys(process.env).find(k => /code.?inst|^inst.*code/i.test(k) && k !== 'CODE_INSTALLATION');
   const ou = process.env.VERCEL_ENV || 'local', version = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
   return `Le serveur ne reçoit pas CODE_INSTALLATION (environnement « ${ou} », version ${version || 'inconnue'}).`
     + (proche ? ` Une variable au nom proche existe : « ${proche.slice(0, 60)} ».` : '');
