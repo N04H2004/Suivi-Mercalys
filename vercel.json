@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "installCommand": "",
+  "installCommand": "npm ci --omit=dev",
   "outputDirectory": "public",
-  "regions": ["cdg1"],
+  "regions": ["fra1"],
   "headers": [
     {
       "source": "/(.*)",

@@ -2,10 +2,10 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { fausseBase } from './fausse-base.js';
+import { essaiBase } from './essai-base.js';
 import { GET, POST } from '../api/index.js';
 
-if (!process.env.KV_REST_API_URL) await fausseBase();
+if (!process.env.DATABASE_URL) await essaiBase();
 process.env.CODE_INSTALLATION ||= 'code-essai-en-local';
 const racine = new URL('..', import.meta.url).pathname;
 const entetes = Object.fromEntries(JSON.parse(await readFile(join(racine, 'vercel.json'))).headers[0].headers.map(h => [h.key, h.value]));

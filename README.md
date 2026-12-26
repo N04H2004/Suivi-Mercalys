@@ -13,8 +13,8 @@ Mercalys → cowork → Excel → scripts/releve.py → base de l'artefact Claud
 ## Mise en ligne (Vercel)
 
 1. **Importer** ce dépôt : *Add New > Project*, sans rien changer aux réglages, puis *Deploy*.
-2. **Base de données** : onglet *Storage* du projet, *Create Database*, *Upstash for Redis*, région en
-   Europe, puis la relier au projet. Vercel ajoute lui-même `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+2. **Base de données** : onglet *Storage* du projet, *Create Database*, *Neon* (Postgres), région
+   Francfort, plan *Free*, puis la relier au projet. Vercel ajoute lui-même `DATABASE_URL`.
 3. **Code d'installation** : *Settings > Environment Variables*, ajouter `CODE_INSTALLATION` avec une valeur
    au hasard d'au moins 16 caractères.
 4. **Redéployer** (*Deployments > … > Redeploy*), ouvrir l'app et créer le premier compte avec ce code.

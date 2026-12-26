@@ -122,14 +122,14 @@ async function importe(f){
 addEventListener('hashchange',()=>{if(!moi)return;S.ray=null;dessin();scrollTo(0,0)});
 
 const recois=t=>{if(t===brut)return;brut=t;const d=JSON.parse(t);S.suivis=d.suivis;S.rel=d.releves;S.vus=Object.fromEntries(d.traites.map(k=>[k,true]));redess()};
-async function charge(){recois(await self.Compte.lire('donnees',true))}
+let lu=0;async function charge(){lu=Date.now();recois(await self.Compte.lire('donnees',true))}
 let minuteur;
 /* demarre(compte) apres connexion ; arrete() efface tout de l'ecran */
 self.App={
  async demarre(m){moi=m;dire('Chargement des relevés…');try{await charge();dire('')}catch(x){dire(x.message)}
-  clearInterval(minuteur);minuteur=setInterval(()=>document.hidden||charge().catch(()=>{}),60000)},
+  clearInterval(minuteur);minuteur=setInterval(()=>document.hidden||charge().catch(()=>{}),30*60000)},
  arrete(){clearInterval(minuteur);moi=null;brut='';Object.assign(S,{suivis:{},rel:{},vus:{},ray:null,ind:null});obs.disconnect();$('vue').innerHTML='';$('nav').innerHTML='<b>Pilotage magasin</b>';if($('dl').open)$('dl').close()},
  dire
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi)charge().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&Date.now()-lu>5*60000)charge().catch(()=>{})});
 }

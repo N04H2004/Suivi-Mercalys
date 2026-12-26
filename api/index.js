@@ -1,6 +1,6 @@
 // Toute l'API : /api?a=<action>. Les actions qui modifient passent par POST.
-import { redis, ensemble, paires, configuree } from '../lib/base.js';
-import { Refus, alea, cleValide, COOKIE_VIDE, egal, empreinte, fermeSession, hache, journal, limite, lisCompte,
+import { avecBase, champs, compte, ecris, ecrisChamp, efface, effaceChamp, journal, lis, lisJournal, prends, reglages } from '../lib/base.js';
+import { Refus, alea, cleValide, COOKIE_VIDE, egal, empreinte, fermeSession, hache, limite, lisCompte,
   ouvreSession, session, verifie } from '../lib/securite.js';
 import { SUIVIS, estItm, valide } from '../lib/releves.js';
 
@@ -26,34 +26,32 @@ const motDePasse = (v, id) => {
 const saisi = v => typeof v === 'string' ? v.slice(0, 200) : '';
 const ip = req => (req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for') || 'inconnue').split(',')[0].trim();
 const public_ = c => ({ id: c.id, nom: c.nom, role: c.role });
-const enregistre = (id, c) => redis('HSET', 'comptes', id, JSON.stringify(c));
+const enregistre = (id, c) => ecrisChamp('comptes', id, JSON.stringify(c));
 
 async function invite(id, details) {
   const t = alea();
-  await redis('SET', 'invitation:' + empreinte(t), JSON.stringify({ id, ...details }), 'EX', INVITATION);
+  await ecris('invitation:' + empreinte(t), JSON.stringify({ id, ...details }), INVITATION);
   return { invitation: t };
 }
 
 const GET = {
   async etat({ req }) {
     const moi = await session(req);
-    return { moi: moi && public_(moi), installer: !moi && !(await redis('HLEN', 'comptes')) };
+    return { moi: moi && public_(moi), installer: !moi && !(await champs('comptes', 1)).length };
   },
   async donnees({ req }) {
     await connecte(req);
-    const ids = Object.keys(SUIVIS);
-    const [traites, ...l] = await ensemble(['HKEYS', 'traites'], ...ids.map(id => ['HGETALL', 'releves:' + id]));
-    const releves = Object.fromEntries(ids.map((id, i) => {
-      const r = paires(l[i]).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-JOURS_MAX).map(x => JSON.parse(x[1]));
+    const releves = {};
+    for (const id of Object.keys(SUIVIS)) {
+      const r = releves[id] = (await champs('releves:' + id, JOURS_MAX)).map(x => JSON.parse(x[1]));
       r.slice(0, -1).forEach(x => delete x.liste); // la page n'affiche que la dernière liste d'articles
-      return [id, r];
-    }));
-    return { suivis: SUIVIS, releves, traites };
+    }
+    return { suivis: SUIVIS, releves, traites: (await champs('traites', 5000)).map(x => x[0]) };
   },
   async admin({ req }) {
     await administre(req);
-    const [comptes, j, cle] = await ensemble(['HGETALL', 'comptes'], ['LRANGE', 'journal', 0, 49], ['EXISTS', 'cle']);
-    return { comptes: paires(comptes).map(([id, c]) => public_({ id, ...JSON.parse(c) })), journal: j.map(x => JSON.parse(x)), cle: Boolean(cle) };
+    const comptes = (await champs('comptes')).map(([id, c]) => public_({ id, ...JSON.parse(c) }));
+    return { comptes, journal: await lisJournal(20), cle: Boolean(await lis('cle')) };
   },
 };
 
@@ -68,7 +66,7 @@ const POST = {
       if (c) await journal(id, 'Échec de connexion');
       throw new Refus(401, 'Identifiant ou mot de passe incorrect.');
     }
-    await redis('DEL', 'essais:compte:' + qui + ':' + ip(req));
+    await efface('essais:compte:' + qui + ':' + ip(req));
     await journal(id, 'Connexion');
     return { cookie: await ouvreSession(id, c), moi: public_({ id, ...c }) };
   },
@@ -82,7 +80,7 @@ const POST = {
     await limite('installer:' + ip(req), 10);
     if (!egal(saisi(corps.code), code)) throw new Refus(401, 'Code d’installation incorrect.');
     const id = identifiant(corps.identifiant), nom = nomDe(corps.nom), mdp = motDePasse(corps.motdepasse, id);
-    if (await redis('HLEN', 'comptes') || !await redis('SET', 'installe', 1, 'NX', 'EX', 60)) throw new Refus(409, 'L’app est déjà installée.');
+    if ((await champs('comptes', 1)).length || await compte('installe', 60) > 1) throw new Refus(409, 'L’app est déjà installée.');
     const c = { nom, role: 'admin', hache: await hache(mdp), version: 1 };
     await enregistre(id, c);
     await journal(id, 'Installation de l’app');
@@ -91,10 +89,10 @@ const POST = {
   async rejoindre({ req, corps }) {
     await limite('rejoindre:' + ip(req), 20);
     const cle = 'invitation:' + empreinte(saisi(corps.invitation)), perime = new Refus(410, 'Ce lien n’est plus valable. Demande-en un nouveau.');
-    const lue = JSON.parse(await redis('GET', cle) || 'null');
+    const lue = JSON.parse(await lis(cle) || 'null');
     if (!lue) throw perime;
     const mdp = motDePasse(corps.motdepasse, lue.id), h = await hache(mdp);
-    if (!await redis('GETDEL', cle)) throw perime; // à usage unique, même en cas d'envois simultanés
+    if (!await prends(cle)) throw perime; // à usage unique, même en cas d'envois simultanés
     const deja = await lisCompte(lue.id);
     if (lue.version ? deja?.version !== lue.version : deja) throw perime;
     const c = deja ? { ...deja, hache: h, version: deja.version + 1 } : { nom: lue.nom, role: lue.role, hache: h, version: Date.now() };
@@ -127,26 +125,26 @@ const POST = {
   async supprimer({ req, corps }) {
     const moi = await administre(req), id = identifiant(corps.identifiant);
     if (id === moi.id) throw new Refus(400, 'Tu ne peux pas supprimer ton propre compte.');
-    if (!await redis('HDEL', 'comptes', id)) throw new Refus(404, 'Compte introuvable.');
+    if (!await effaceChamp('comptes', id)) throw new Refus(404, 'Compte introuvable.');
     await journal(moi.id, 'Compte supprimé : ' + id);
     return {};
   },
   async cle({ req }) {
     const moi = await administre(req), cle = 'pm_' + alea();
-    await redis('SET', 'cle', empreinte(cle));
+    await ecris('cle', empreinte(cle));
     await journal(moi.id, 'Nouvelle clé des coworks');
     return { cle };
   },
   async cocher({ req, corps }) {
     await connecte(req);
     if (!estItm(corps.itm)) throw new Refus(400, 'Article inconnu.');
-    await (corps.vu ? redis('HSET', 'traites', corps.itm, new Date().toISOString().slice(0, 10)) : redis('HDEL', 'traites', corps.itm));
+    await (corps.vu ? ecrisChamp('traites', corps.itm, new Date().toISOString().slice(0, 10)) : effaceChamp('traites', corps.itm));
     return {};
   },
   async releve({ req, corps }) {
     const qui = await cleValide(req) ? 'coworks' : (await administre(req)).id;
     const r = valide(corps.suivi, corps.releve);
-    await redis('HSET', 'releves:' + corps.suivi, r.date, JSON.stringify(r));
+    await ecrisChamp('releves:' + corps.suivi, r.date, JSON.stringify(r));
     await journal(qui, `Relevé ${corps.suivi} du ${r.date}`);
     return { date: r.date, valeur: r.valeur };
   },
@@ -170,7 +168,7 @@ function memeSite(req) {
   if (!/^application\/json\b/.test(req.headers.get('content-type') || '')) throw new Refus(415, 'Format attendu : JSON.');
 }
 
-async function lis(req) {
+async function lisCorps(req) {
   const texte = await req.text();
   if (texte.length > TAILLE_MAX) throw new Refus(413, 'Envoi trop volumineux.');
   let corps;
@@ -186,12 +184,13 @@ const repond = (statut, corps, cookie) => new Response(JSON.stringify(corps), {
 
 async function traite(req, actions) {
   try {
-    if (!configuree()) throw new Refus(503, 'La base de données n’est pas encore reliée à l’app.');
+    if (!reglages.configuree()) throw new Refus(503, 'La base de données n’est pas encore reliée à l’app.');
     const a = new URL(req.url, 'http://local').searchParams.get('a');
     if (!Object.hasOwn(actions, a)) throw new Refus(404, 'Action inconnue.');
     const post = actions === POST;
     if (post) memeSite(req);
-    const { cookie, ...corps } = await actions[a]({ req, corps: post ? await lis(req) : null });
+    const recu = post ? await lisCorps(req) : null;
+    const { cookie, ...corps } = await avecBase(() => actions[a]({ req, corps: recu }));
     return repond(200, corps, cookie);
   } catch (e) {
     if (e instanceof Refus) return repond(e.statut, { erreur: e.message });

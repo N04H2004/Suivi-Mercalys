@@ -1,13 +1,13 @@
 // Données entièrement fictives.
 import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { fausseBase } from './fausse-base.js';
+import { essaiBase } from './essai-base.js';
 import { GET, POST } from '../api/index.js';
 
 let base;
-before(async () => { base = await fausseBase(); process.env.CODE_INSTALLATION = 'code-de-test-assez-long'; });
+before(async () => { base = await essaiBase(); process.env.CODE_INSTALLATION = 'code-de-test-assez-long'; });
 after(() => base.ferme());
-beforeEach(() => base.m.clear());
+beforeEach(() => base.vide());
 
 const MDP = 'quatre mots faciles a retenir', H = { host: 'app.test', 'content-type': 'application/json' };
 async function va(a, corps, cookie, plus = {}) {
@@ -44,7 +44,8 @@ test('installation : code exigé, une seule fois', async () => {
 test('mot de passe et jetons ne sont jamais stockés en clair', async () => {
   const cookie = await installe();
   const { cle } = await va('cle', {}, cookie);
-  const tout = JSON.stringify([...base.m].map(([k, v]) => [k, v instanceof Map ? [...v] : v]));
+  const tout = await base.contenu();
+  assert.ok(tout.includes('chef'));
   for (const s of [MDP, cookie.split('=')[1], cle]) assert.ok(!tout.includes(s));
 });
 
