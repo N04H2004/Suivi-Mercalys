@@ -16,7 +16,7 @@ Mercalys → cowork → Excel → scripts/releve.py → base de l'artefact Claud
 2. **Base de données** : onglet *Storage* du projet, *Create Database*, *Neon* (Postgres), région
    Francfort, plan *Free*, puis la relier au projet. Vercel ajoute lui-même `DATABASE_URL`.
 3. **Code d'installation** : *Settings > Environment Variables*, ajouter `CODE_INSTALLATION` avec une valeur
-   au hasard d'au moins 16 caractères.
+   au hasard d'au moins 10 caractères.
 4. **Redéployer** (*Deployments > … > Redeploy*), ouvrir l'app et créer le premier compte avec ce code.
    Le code ne sert qu'une fois : supprimer ensuite la variable.
 5. Dans l'app, page **Compte** : inviter les autres personnes et créer la clé des coworks.

@@ -76,7 +76,7 @@ const POST = {
   },
   async installer({ req, corps }) {
     const code = process.env.CODE_INSTALLATION || '';
-    if (code.length < 16) throw new Refus(503, 'Installation impossible : CODE_INSTALLATION doit être défini, avec au moins 16 caractères.');
+    if (code.length < 10) throw new Refus(503, 'Installation impossible : CODE_INSTALLATION doit être défini, avec au moins 10 caractères.');
     await limite('installer:' + ip(req), 10);
     if (!egal(saisi(corps.code), code)) throw new Refus(401, 'Code d’installation incorrect.');
     const id = identifiant(corps.identifiant), nom = nomDe(corps.nom), mdp = motDePasse(corps.motdepasse, id);
