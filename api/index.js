@@ -34,6 +34,15 @@ async function invite(id, details) {
   return { invitation: t };
 }
 
+/** Dit pourquoi le code manque, sans jamais montrer sa valeur. */
+function codeAbsent(code) {
+  if (code) return `CODE_INSTALLATION est trop court dans Vercel : ${code.length} caractères reçus, il en faut 10.`;
+  const proche = Object.keys(process.env).find(k => /instal/i.test(k) && k !== 'CODE_INSTALLATION');
+  const ou = process.env.VERCEL_ENV || 'local', version = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+  return `Le serveur ne reçoit pas CODE_INSTALLATION (environnement « ${ou} », version ${version || 'inconnue'}).`
+    + (proche ? ` Une variable au nom proche existe : « ${proche.slice(0, 60)} ».` : '');
+}
+
 const GET = {
   async etat({ req }) {
     const moi = await session(req);
@@ -75,10 +84,11 @@ const POST = {
     return { cookie: COOKIE_VIDE };
   },
   async installer({ req, corps }) {
-    const code = process.env.CODE_INSTALLATION || '';
-    if (code.length < 10) throw new Refus(503, 'Installation impossible : CODE_INSTALLATION doit être défini, avec au moins 10 caractères.');
+    if ((await champs('comptes', 1)).length) throw new Refus(409, 'L’app est déjà installée.');
+    const code = (process.env.CODE_INSTALLATION || '').trim();
+    if (code.length < 10) throw new Refus(503, codeAbsent(code));
     await limite('installer:' + ip(req), 10);
-    if (!egal(saisi(corps.code), code)) throw new Refus(401, 'Code d’installation incorrect.');
+    if (!egal(saisi(corps.code).trim(), code)) throw new Refus(401, 'Code d’installation incorrect.');
     const id = identifiant(corps.identifiant), nom = nomDe(corps.nom), mdp = motDePasse(corps.motdepasse, id);
     if ((await champs('comptes', 1)).length || await compte('installe', 60) > 1) throw new Refus(409, 'L’app est déjà installée.');
     const c = { nom, role: 'admin', hache: await hache(mdp), version: 1 };

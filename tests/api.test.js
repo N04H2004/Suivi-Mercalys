@@ -41,6 +41,19 @@ test('installation : code exigé, une seule fois', async () => {
   assert.equal((await va('installer', { ...d, code: 'code-de-test-assez-long', identifiant: 'autre' })).statut, 409);
 });
 
+test('installation : le message dit ce qui manque, sans la valeur', async () => {
+  const bon = process.env.CODE_INSTALLATION, d = { code: 'x', identifiant: 'chef', nom: 'Chef', motdepasse: MDP };
+  try {
+    process.env.CODE_INSTALLATION = 'court';
+    const court = await va('installer', d);
+    assert.ok(court.statut === 503 && court.erreur.includes('5 caractères') && !court.erreur.includes('court»'));
+    delete process.env.CODE_INSTALLATION;
+    process.env.CODE_INSTALATION = 'valeur-secrete';
+    const absent = await va('installer', d);
+    assert.ok(absent.erreur.includes('CODE_INSTALATION') && !absent.erreur.includes('valeur-secrete'));
+  } finally { delete process.env.CODE_INSTALATION; process.env.CODE_INSTALLATION = bon; }
+});
+
 test('mot de passe et jetons ne sont jamais stockés en clair', async () => {
   const cookie = await installe();
   const { cle } = await va('cle', {}, cookie);
