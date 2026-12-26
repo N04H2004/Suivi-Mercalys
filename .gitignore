@@ -1,0 +1,8 @@
+# Dépôt public : aucun chiffre du magasin ne doit y entrer
+*.xlsx
+*.xls
+*.csv
+*.pdf
+releves_*/
+sortie/
+__pycache__/
