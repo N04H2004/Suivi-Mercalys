@@ -6,3 +6,6 @@
 releves_*/
 sortie/
 __pycache__/
+.env*
+.vercel/
+node_modules/

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pilotage magasin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e3d7e">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(/vendor/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181b);--ink:light-dark(#191919,#efefef);--mut:light-dark(#555,#b3b3b3);--soft:light-dark(#f3f3f1,#222529);--tint:light-dark(#eaf3fe,#1b2a3c);--line:light-dark(#dcdcd9,#3a3d41);--bar:light-dark(#257de0,#338ced);--or:light-dark(#f47230,#e76624);--gr:light-dark(#b9b9b5,#5f6266);--act:light-dark(#1757ac,#8fc0f7);--head:#0e3d7e;--warn:light-dark(#fde7da,#47281a);--warnink:light-dark(#7a2f08,#ffc9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,40px);line-height:1.1}h2{font-size:24px;line-height:1.2}a{color:var(--act)}
+.mut{color:var(--mut)}.big{font-size:clamp(44px,8vw,64px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--act);background:none;color:var(--act);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.on{background:#1757ac;border-color:#1757ac;color:#fff}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff;padding:10px max(16px,3vw)}
+nav{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
+nav b{font-size:18px;margin-right:auto;padding:10px 0}nav a{color:#fff;text-decoration:none;padding:10px 0;min-height:44px}nav a[aria-current]{font-weight:700;box-shadow:inset 0 -3px #fff}
+main{max-width:1200px;margin:auto;padding:36px max(16px,3vw) 64px;display:grid;gap:40px}
+#etat{padding:12px 16px;background:var(--warn);color:var(--warnink);border-radius:8px}#etat.ok{background:var(--tint);color:var(--ink)}#etat[hidden]{display:none}
+.vue{display:grid;gap:40px}.sec{display:grid;gap:14px;align-content:start}
+.tete{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end}.tete>:first-child{margin-right:auto;display:grid;gap:8px}.tete strong{display:block;font-size:28px;line-height:1.2}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.carte{background:var(--soft);border-radius:12px;padding:24px;display:grid;gap:14px;align-content:space-between}.carte:first-child{background:var(--tint)}.carte .v{font-size:44px;line-height:1;font-weight:700;white-space:nowrap}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px}
+.lg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.lg h2{margin-right:auto}
+.r{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}.r .p{height:20px;display:flex;gap:2px}.r i{display:block;background:var(--bar)}.r i:last-child{border-radius:0 4px 4px 0}.r i.o{background:var(--or)}.r i.g{background:var(--gr)}.r .num{min-width:78px}
+.r .z{display:grid;height:20px;position:relative}.r .z i{position:absolute;top:0;bottom:0;border-radius:3px}.r .z::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--mut)}
+.clic{cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:3px 0;width:100%;border-radius:4px}.clic:hover,.clic[aria-pressed=true]{background:var(--tint)}
+.al a{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.al strong{white-space:nowrap;flex:none}
+.gph{position:relative}.gph svg{display:block;width:100%;overflow:visible;touch-action:pan-y}.gph text{fill:var(--mut);font-size:13px}.bul{min-height:24px}
+.vide{background:var(--soft);border-radius:12px;padding:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{padding-right:0}th.num,td.num{text-align:right}td input{width:22px;height:22px;vertical-align:middle;accent-color:#1757ac}td label{display:flex;gap:10px;align-items:center;min-height:32px}tr.vu td{color:var(--mut)}tr.vu td:first-child span{text-decoration:line-through}
+.scroll{overflow-x:auto}.sim{background:var(--tint);border-radius:12px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}.jauge{display:flex;gap:2px;height:52px;background:var(--bg);border-radius:6px;overflow:hidden}.jauge div{display:flex;align-items:center;padding-left:14px;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#1757ac}
+.puce{display:inline-flex;gap:8px;align-items:center}.puce::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.vue[hidden]{display:none}.formu{display:grid;gap:16px;max-width:420px}.formu label{display:grid;gap:6px;font-weight:600}.formu input,.formu select{font:inherit;min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:inherit;width:100%}.formu .btn{justify-content:center}.err{color:var(--warnink);background:var(--warn);padding:10px 14px;border-radius:8px}.err:empty{display:none}.lien{overflow-wrap:anywhere}
+dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog::backdrop{background:#0008}dialog ol{padding-left:20px;display:grid;gap:10px}dialog pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:8px;font:inherit;margin:0}
+@media(max-width:600px){.r{grid-template-columns:96px minmax(0,1fr) auto;gap:8px;font-size:14px}.r .num{min-width:66px}.big{font-size:48px}}
+</style>
+<header><nav id="nav"><b>Pilotage magasin</b></nav></header>
+<main>
+<p id="etat" role="status">Chargement…</p>
+<div class="vue" id="vue"></div>
+<div class="vue" id="compte" hidden></div>
+</main>
+<dialog id="dl" aria-labelledby="dlt"><div class="sec"><h2 id="dlt">Faire un relevé</h2><div class="sec" id="dlc"></div><form method="dialog"><button class="btn" id="dlx">Fermer</button></form></div></dialog>
+<input type="file" id="imp" accept=".xlsx" hidden aria-label="Fichier d’historique Excel">
+<script src="/app.js" defer></script>
+<script src="/compte.js" defer></script>
+</body>
+</html>

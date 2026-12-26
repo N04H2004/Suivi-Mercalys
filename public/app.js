@@ -1,60 +1,3 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<title>Pilotage magasin</title>
-<meta name="claude:search" content="Tableau de bord de magasin en français : valeur du stock jour après jour, stock sans vente, marge et point de surbine. On y suit des courbes, on compare les rayons, on coche les articles traités, on simule un indice prix et on importe un historique Excel. Fond blanc, bandeau bleu, barres bleues et orange. Autres noms : dashboard, suivi Mercalys, cockpit.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16181b);--ink:light-dark(#191919,#efefef);--mut:light-dark(#555,#b3b3b3);--soft:light-dark(#f3f3f1,#222529);--tint:light-dark(#eaf3fe,#1b2a3c);--line:light-dark(#dcdcd9,#3a3d41);--bar:light-dark(#257de0,#338ced);--or:light-dark(#f47230,#e76624);--gr:light-dark(#b9b9b5,#5f6266);--act:light-dark(#1757ac,#8fc0f7);--head:#0e3d7e;--warn:light-dark(#fde7da,#47281a);--warnink:light-dark(#7a2f08,#ffc9a8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,40px);line-height:1.1}h2{font-size:24px;line-height:1.2}a{color:var(--act)}
-.mut{color:var(--mut)}.big{font-size:clamp(44px,8vw,64px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--act);background:none;color:var(--act);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
-.btn.on{background:#1757ac;border-color:#1757ac;color:#fff}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<!-- Pour ajouter un suivi : ecrire suivis/<id> {nom,ordre,frequence,maxJours,unite,consigne,skill} puis releves_<id>/<AAAA-MM-JJ> {date,heure?,valeur,indicateurs:[{n,v,u}],lignes:[{n,v}]}. La page l'affiche sans changement. -->
-<style>
-header{background:var(--head);color:#fff;padding:10px max(16px,3vw)}
-nav{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
-nav b{font-size:18px;margin-right:auto;padding:10px 0}nav a{color:#fff;text-decoration:none;padding:10px 0;min-height:44px}nav a[aria-current]{font-weight:700;box-shadow:inset 0 -3px #fff}
-main{max-width:1200px;margin:auto;padding:36px max(16px,3vw) 64px;display:grid;gap:40px}
-#etat{padding:12px 16px;background:var(--warn);color:var(--warnink);border-radius:8px}#etat.ok{background:var(--tint);color:var(--ink)}#etat[hidden]{display:none}
-.vue{display:grid;gap:40px}.sec{display:grid;gap:14px;align-content:start}
-.tete{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end}.tete>:first-child{margin-right:auto;display:grid;gap:8px}.tete strong{display:block;font-size:28px;line-height:1.2}
-.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
-.carte{background:var(--soft);border-radius:12px;padding:24px;display:grid;gap:14px;align-content:space-between}.carte:first-child{background:var(--tint)}.carte .v{font-size:44px;line-height:1;font-weight:700;white-space:nowrap}
-.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px}
-.lg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.lg h2{margin-right:auto}
-.r{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}.r .p{height:20px;display:flex;gap:2px}.r i{display:block;background:var(--bar)}.r i:last-child{border-radius:0 4px 4px 0}.r i.o{background:var(--or)}.r i.g{background:var(--gr)}.r .num{min-width:78px}
-.r .z{display:grid;height:20px;position:relative}.r .z i{position:absolute;top:0;bottom:0;border-radius:3px}.r .z::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--mut)}
-.clic{cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:3px 0;width:100%;border-radius:4px}.clic:hover,.clic[aria-pressed=true]{background:var(--tint)}
-.al a{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.al strong{white-space:nowrap;flex:none}
-.gph{position:relative}.gph svg{display:block;width:100%;overflow:visible;touch-action:pan-y}.gph text{fill:var(--mut);font-size:13px}.bul{min-height:24px}
-.vide{background:var(--soft);border-radius:12px;padding:20px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{padding-right:0}th.num,td.num{text-align:right}td input{width:22px;height:22px;vertical-align:middle;accent-color:#1757ac}td label{display:flex;gap:10px;align-items:center;min-height:32px}tr.vu td{color:var(--mut)}tr.vu td:first-child span{text-decoration:line-through}
-.scroll{overflow-x:auto}.sim{background:var(--tint);border-radius:12px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}.jauge{display:flex;gap:2px;height:52px;background:var(--bg);border-radius:6px;overflow:hidden}.jauge div{display:flex;align-items:center;padding-left:14px;font-weight:600;white-space:nowrap}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:#1757ac}
-.puce{display:inline-flex;gap:8px;align-items:center}.puce::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
-dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog::backdrop{background:#0008}dialog ol{padding-left:20px;display:grid;gap:10px}dialog pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:8px;font:inherit;margin:0}
-@media(max-width:600px){.r{grid-template-columns:96px minmax(0,1fr) auto;gap:8px;font-size:14px}.r .num{min-width:66px}.big{font-size:48px}}
-</style>
-<header><nav id="nav"><b>Pilotage magasin</b></nav></header>
-<main>
-<p id="etat" role="status">Chargement des relevés…</p>
-<div class="vue" id="vue"></div>
-</main>
-<dialog id="dl" aria-labelledby="dlt"><div class="sec"><h2 id="dlt">Faire un relevé</h2><div class="sec" id="dlc"></div><form method="dialog"><button class="btn" id="dlx">Fermer</button></form></div></dialog>
-<input type="file" id="imp" accept=".xlsx" hidden aria-label="Fichier d’historique Excel">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>(+v||0).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
@@ -63,7 +6,7 @@ const jd=s=>{const [a,m,j]=String(s).split('-').map(Number);return new Date(a,m-
 const ecart=(a,b)=>Math.round((jd(b)-jd(a))/864e5),auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const AC={epicerie:'épicerie',sucree:'sucrée',salee:'salée',cremerie:'crèmerie',leger:'léger',surgeles:'surgelés',legumes:'légumes',destockage:'déstockage',boul:'boul.',pat:'pât.'};
 const lib=s=>{const t=String(s).replace(/^[\d ]+ - /,'').toLowerCase().replace(/[a-z]+/g,m=>AC[m]||m).replace('..','.');return ({'d.p.h.':'DPH'})[t]||(t.charAt(0).toUpperCase()+t.slice(1)).replace(/\bls\b/g,'LS').replace(/ emb\./,' emballée')};
-const S={suivis:{},rel:{},vus:{},per:30,ray:null,ind:null,imp:''};let db=null;
+const S={suivis:{},rel:{},vus:{},per:30,ray:null,ind:null};let moi=null,brut='';
 const suivis=()=>Object.entries(S.suivis).map(([id,x])=>({id,...x})).sort((a,b)=>(a.ordre||99)-(b.ordre||99));
 const R=id=>S.rel[id]||[],der=id=>R(id).at(-1);
 const val=(s,v)=>s.unite==='%'?pc(v):s.unite==='€'||!s.unite?eur(v):nf(v)+'\u00a0'+s.unite;
@@ -94,7 +37,7 @@ const barre=(n,v,max,t,c='')=>`<div class="r"><span>${esc(n)}</span><span class=
 function ecarts(l,f){const lo=Math.min(0,...l.map(x=>x.v)),hi=Math.max(0,...l.map(x=>x.v)),e=(hi-lo)||1,z=-lo/e*100;return l.map(x=>`<div class="r"><span>${esc(x.n)}</span><span class="z" style="--z:${z}%"><i class="${x.v<0?'o':''}" style="left:${x.v<0?z+x.v/e*100:z}%;width:${Math.abs(x.v)/e*100}%"></i></span><span class="num">${esc(sg(x.v,f))}</span></div>`).join('')}
 const frais=s=>{const d=der(s.id);if(!d)return 'Aucun relevé pour l’instant';const n=ecart(d.date,auj());return (n<=0?'Relevé aujourd’hui':n===1?'Relevé hier':'Relevé il y a '+n+' jours')+(d.heure?' à '+d.heure:'')};
 const tard=s=>{const d=der(s.id);return d&&s.maxJours&&ecart(d.date,auj())>s.maxJours};
-const boutons=s=>`<div class="lg"><button class="btn on" data-lance="${esc(s.id)}">Faire un relevé</button>${s.id==='valorisation'?'<button class="btn" data-imp>Importer l’historique Excel</button>':''}</div>`;
+const boutons=s=>`<div class="lg"><button class="btn on" data-lance="${esc(s.id)}">Faire un relevé</button>${s.id==='valorisation'&&moi?.role==='admin'?'<button class="btn" data-imp>Importer l’historique Excel</button>':''}</div>`;
 
 const V={
 accueil(){
@@ -106,7 +49,7 @@ accueil(){
  if(m){const r=m.rayons.map(x=>({n:lib(x.r),v:x.real-x.theo})).sort((a,b)=>a.v-b.v)[0];if(r.v<0)al.push(['marge',`${r.n} : marge réalisée sous la théorique`,eur(r.v)])}
  return `<h1>Le magasin en un coup d’œil</h1><div class="cartes">${l.map(s=>{const d=der(s.id),p=R(s.id).at(-2);return `<section class="carte"><div class="sec"><h2 style="font-size:17px">${esc(s.nom)}</h2><div class="v">${d?esc(val(s,d.valeur)):'–'}</div><p class="mut">${esc(frais(s))}${p?`<br>${esc(s.unite==='%'?sg(d.valeur-p.valeur,x=>nf(x,2)+' pt'):sg(d.valeur-p.valeur,x=>val(s,x)))} depuis le ${dc(p.date)}`:''}</p></div><div class="lg"><button class="btn on" data-lance="${esc(s.id)}">Faire un relevé</button><a class="btn" href="#${esc(s.id)}">Voir le détail</a></div></section>`}).join('')}</div>
  <div class="duo"><section class="sec al"><h2>À regarder en premier</h2><div>${al.length?al.map(a=>`<a href="#${esc(a[0])}"><span>${esc(a[1])}</span><strong>${esc(a[2])}</strong></a>`).join(''):vide('Rien à signaler.')}</div></section>
- <section class="sec"><h2>Ajouter un suivi</h2><p class="mut">Chaque nouveau skill peut avoir sa carte et sa page ici, avec son historique.</p><div><button class="btn" data-ajout>Comment faire</button></div></section></div>`},
+</div>`},
 valorisation(s){
  const d=der(s.id);if(!d)return `<h1>${esc(s.nom)}</h1>`+boutons(s);const p=R(s.id).at(-2),tri=[...d.rayons].sort((a,b)=>b.v-a.v),mx=tri[0].v;
  const neg=d.rayons.filter(r=>r.nv<0).sort((a,b)=>a.nv-b.nv).slice(0,6);let ch=vide('La comparaison apparaîtra dès le deuxième relevé.');
@@ -133,7 +76,7 @@ autre(s){
  const d=der(s.id);if(!d)return `<h1>${esc(s.nom)}</h1>${vide('Aucun relevé pour l’instant.')}`+boutons(s);const l=(d.lignes||[]).slice(0,30),mx=Math.max(...l.map(x=>Math.abs(x.v)),1);
  return `<section class="tete"><div><h1 style="font-size:24px">${esc(s.nom)}</h1><div class="big">${esc(val(s,d.valeur))}</div><p class="mut">${dd(d.date)}</p></div>${(d.indicateurs||[]).slice(0,4).map(i=>`<div><strong>${nf(i.v,i.v%1?2:0)} ${esc(i.u||'')}</strong><span class="mut">${esc(i.n)}</span></div>`).join('')}</section>${boutons(s)}<section class="sec"><h2>Évolution</h2>${R(s.id).length>1?gph('c1','Évolution'):vide('La courbe commencera au prochain relevé.')}</section>${l.length?`<section class="sec"><h2>Détail</h2>${l.map(x=>barre(x.n,Math.abs(x.v),mx,val(s,x.v),x.v<0?'o':'')).join('')}</section>`:''}`}
 };
-const ici=()=>{const h=location.hash.slice(1);return S.suivis[h]?h:'accueil'};
+const ici=()=>{const h=location.hash.slice(1);return Object.hasOwn(S.suivis,h)||h==='compte'?h:'accueil'};
 function trace(){
  const id=ici(),c=$('c1');if(!c)return;let l=R(id).map(r=>({d:r.date,v:r.valeur}));const s=S.suivis[id];
  if(id==='valorisation'){if(S.ray)l=R(id).map(r=>({d:r.date,v:r.rayons.find(x=>x.r===S.ray)?.v})).filter(p=>p.v!=null);const fin=l.at(-1).d,n=l.length;l=l.filter(p=>ecart(p.d,fin)<S.per);
@@ -142,11 +85,13 @@ function trace(){
 function simul(){const d=der('marge'),e=$('ind');if(!e||!d)return;S.ind=+e.value;const m=d.servie+d.point*(S.ind-100),g=(S.ind-d.indice)*d.pointEuros;$('iv').textContent=nf(S.ind,2)+' ('+nf(S.ind-100,2)+' points de surbine)';$('im').textContent=pc(m);$('ig').textContent=Math.abs(S.ind-d.indice)<.006?'0 €':sg(Math.round(g/1000)*1000,eur);$('jg').style.width=Math.max(0,(m-d.servie)/28*100)+'%'}
 function vus(){const d=der('nonvendus');if(!$('nvu')||!d)return;let n=0;d.liste.forEach(a=>{const v=!!S.vus[a.itm],k=$('k'+a.itm);n+=v;if(k){k.checked=v;$('t'+a.itm).classList.toggle('vu',v)}});$('nvu').textContent=nf(n)+' article'+(n>1?'s':'')+' marqué'+(n>1?'s':'')+' comme vu'+(n>1?'s':'')+' sur '+nf(d.liste.length)+'.'}
 function dessin(){
- const id=ici(),s=S.suivis[id];$('nav').innerHTML='<b>Pilotage magasin</b>'+[{id:'accueil',nom:'Accueil'},...suivis()].map(x=>`<a href="#${esc(x.id)}" ${x.id===id?'aria-current="page"':''}>${esc(x.court||x.nom)}</a>`).join('');
- obs.disconnect();$('vue').innerHTML=id==='accueil'?V.accueil():(Object.hasOwn(V,id)&&id!=='autre'?V[id]:V.autre)({id,...s});trace();simul();vus()}
+ const id=ici(),s=S.suivis[id];$('nav').innerHTML='<b>Pilotage magasin</b>'+[{id:'accueil',nom:'Accueil'},...suivis(),{id:'compte',nom:'Compte'}].map(x=>`<a href="#${esc(x.id)}" ${x.id===id?'aria-current="page"':''}>${esc(x.court||x.nom)}</a>`).join('');
+ obs.disconnect();$('vue').hidden=id==='compte';$('compte').hidden=id!=='compte';if(id==='compte'){$('vue').innerHTML='';if(!$('compte').childElementCount)self.Compte.affiche();return}
+ $('compte').innerHTML='';
+ $('vue').innerHTML=id==='accueil'?V.accueil():(Object.hasOwn(V,id)&&id!=='autre'?V[id]:V.autre)({id,...s});trace();simul();vus()}
 let att=0;const redess=()=>{cancelAnimationFrame(att);att=requestAnimationFrame(()=>{const a=document.activeElement?.id,q=$('q')?.value;dessin();if(q){$('q').value=q;filtre()}if(a)$(a)?.focus({preventScroll:true})})};
 const filtre=()=>{const q=$('q').value.trim().toLowerCase();document.querySelectorAll('#tb tr').forEach(t=>t.hidden=!t.dataset.k.includes(q))};
-const dire=t=>{$('etat').textContent=t;$('etat').hidden=!t;$('etat').classList.toggle('ok',/^(Import terminé|Lecture|Enregistrement \d)/.test(t))};
+const dire=t=>{$('etat').textContent=t;$('etat').hidden=!t;$('etat').classList.toggle('ok',/^(Import terminé|Mot de passe changé|Lecture|Enregistrement \d)/.test(t))};
 function ouvre(t,h){$('dlt').textContent=t;$('dlc').innerHTML=h;$('dl').showModal()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
@@ -156,38 +101,35 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if('raz' in x){$('ind').value=der('marge').indice;simul()}
  else if('imp' in x)$('imp').click();
  else if(x.lance){const s=S.suivis[x.lance];ouvre('Faire un relevé : '+s.nom.toLowerCase(),`<ol><li>Ouvre la machine du magasin et laisse Mercalys connecté et affiché.</li><li>Copie la consigne ci-dessous.</li><li>Colle-la dans une conversation Claude reliée à cette machine, ou lance la tâche programmée correspondante.</li></ol><pre id="cs">${esc(s.consigne)}</pre><div class="lg"><button class="btn on" data-copie type="button">Copier la consigne</button><a class="btn" href="https://claude.ai/scheduled-task" target="_blank" rel="noopener">Tâches programmées</a></div><p class="mut">Le relevé apparaît ici tout seul une fois terminé.</p>`)}
- else if('ajout' in x)ouvre('Ajouter un suivi',`<p>Demande à Claude de créer le skill, puis envoie-lui cette consigne avec le lien de cette page :</p><pre id="cs">Ajoute ce skill comme nouveau suivi dans mon app Pilotage magasin : une carte à l'accueil, une page avec son chiffre principal, sa courbe et son détail. Le skill doit y enregistrer chaque relevé.</pre><div><button class="btn on" data-copie type="button">Copier la consigne</button></div>`);
  else if('copie' in x){try{await navigator.clipboard.writeText($('cs').textContent);b.textContent='Copié'}catch{const r=document.createRange();r.selectNodeContents($('cs'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Texte sélectionné, copie-le'}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='ind')simul();if(e.target.id==='q')filtre()});
 document.addEventListener('change',async e=>{const k=e.target.dataset?.vu;
- if(k){const v=e.target.checked;if(!db){e.target.checked=!v;return dire('Enregistrement impossible ici : ouvre l’app en étant connecté à Claude.')}
-  e.target.disabled=true;try{const r=db.doc('traites/'+k);v?await r.set({vu:true,le:auj()}):await r.delete();dire('')}catch{e.target.checked=!v;dire('La coche n’a pas pu être enregistrée. Il faut un droit de modification sur cette app.')}e.target.disabled=false}
+ if(k){const v=e.target.checked;e.target.disabled=true;try{await self.Compte.api('cocher',{itm:k,vu:v});v?S.vus[k]=true:delete S.vus[k];vus();dire('')}catch(x){e.target.checked=!v;dire('La coche n’a pas pu être enregistrée. '+x.message)}e.target.disabled=false}
  if(e.target.id==='imp'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';importe(f)}});
 async function importe(f){
- if(!db)return dire('Import impossible ici : ouvre l’app en étant connecté à Claude.');dire('Lecture de '+f.name+'…');
- try{const w=XLSX.read(await f.arrayBuffer(),{cellDates:false}),h=w.Sheets['Données'];if(!h)throw Error('ce n’est pas le fichier « Historique valorisation »');
+
+ dire('Lecture de '+f.name+'…');
+ try{if(!self.XLSX)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='/vendor/xlsx.full.min.js';s.onload=ok;s.onerror=()=>ko(Error('lecteur Excel indisponible'));document.head.append(s)});
+  const w=XLSX.read(await f.arrayBuffer(),{cellDates:false}),h=w.Sheets['Données'];if(!h)throw Error('ce n’est pas le fichier « Historique valorisation »');
   const J={},n=x=>+x||0;for(const l of XLSX.utils.sheet_to_json(h)){const c=XLSX.SSF.parse_date_code(l['Date']);if(!c)continue;const k=c.y+'-'+String(c.m).padStart(2,'0')+'-'+String(c.d).padStart(2,'0'),j=J[k]??={date:k,heure:String(l['Heure']||''),valeur:0,hors70:0,vente:0,marge:0,articles:0,negNb:0,negVal:0,ray:{}};
    const a=n(l['Valeur achat HT positifs (€)']),nb=n(l['Articles stock > 0']),nn=n(l['Articles stock négatif']),nv=n(l['Valeur achat HT négatifs (€)']);j.valeur+=a;if(!String(l['Activité']).startsWith('70'))j.hors70+=a;j.vente+=n(l['Valeur vente TTC positifs (€)']);j.marge+=n(l['Marge HT positifs (€)']);j.articles+=nb;j.negNb+=nn;j.negVal+=nv;const r=j.ray[l['Rayon']]??={r:l['Rayon'],v:0,nb:0,nn:0,nv:0};r.v+=a;r.nb+=nb;r.nn+=nn;r.nv+=nv}
   const L=Object.values(J);if(!L.length)throw Error('aucun relevé dans l’onglet Données');const a2=v=>Math.round(v*100)/100;let i=0;
-  for(const {ray,...j} of L){for(const k of['valeur','hors70','vente','marge','negVal'])j[k]=a2(j[k]);j.rayons=Object.values(ray).map(r=>({...r,v:a2(r.v),nv:a2(r.nv)}));dire(`Enregistrement ${++i} sur ${L.length}…`);await db.doc('releves_valorisation/'+j.date).set(j)}
+  for(const {ray,...j} of L){for(const k of['valeur','hors70','vente','marge','negVal'])j[k]=a2(j[k]);j.rayons=Object.values(ray).map(r=>({...r,v:a2(r.v),nv:a2(r.nv)}));dire(`Enregistrement ${++i} sur ${L.length}…`);await self.Compte.api('releve',{suivi:'valorisation',releve:j})}
+  await charge();
   dire(`Import terminé : ${L.length} jour${L.length>1?'s':''} dans l’historique.`)
  }catch(x){dire('Import non abouti : '+(x.message||'fichier illisible')+'.')}}
-addEventListener('hashchange',()=>{S.ray=null;dessin();scrollTo(0,0)});
-self.claude?.hot?.snapshot?.(()=>({ind:S.ind,per:S.per,ray:S.ray}));self.claude?.hot?.ready?.(d=>{for(const k of['ind','per','ray'])if(d?.[k]!=null)S[k]=d[k];if(Object.keys(S.suivis).length)redess()});
+addEventListener('hashchange',()=>{if(!moi)return;S.ray=null;dessin();scrollTo(0,0)});
 
-(async()=>{
- const t=setTimeout(()=>dire('Les relevés tardent à arriver. Vérifie ta connexion à Claude.'),10000);
- try{db=await self.claude?.use('db')}catch{}
- if(!db){clearTimeout(t);return dire('Ouvre cette app en étant connecté à Claude pour voir les relevés.')}
- const err=()=>{clearTimeout(t);dire('Les relevés n’ont pas pu être chargés. Tu n’as peut-être pas accès à ces données.')},ec={};
- const pret=()=>{clearTimeout(t);if($('etat').textContent.startsWith('Chargement')||$('etat').textContent.startsWith('Les relevés tardent'))dire('');redess()};
- db.collection('suivis').onSnapshot(q=>{S.suivis={};q.docs.forEach(d=>S.suivis[d.id]=d.data());
-  for(const id of Object.keys(S.suivis))if(!ec[id])ec[id]=db.collection('releves_'+id).orderBy('date','desc').limit(730).onSnapshot(r=>{S.rel[id]=r.docs.map(d=>d.data()).filter(x=>x.date).sort((a,b)=>a.date<b.date?-1:1);pret()},err);
-  pret()},err);
- db.collection('traites').onSnapshot(q=>{S.vus={};q.docs.forEach(d=>S.vus[d.id]=true);vus()},()=>{});
-})();
+const recois=t=>{if(t===brut)return;brut=t;const d=JSON.parse(t);S.suivis=d.suivis;S.rel=d.releves;S.vus=Object.fromEntries(d.traites.map(k=>[k,true]));redess()};
+async function charge(){recois(await self.Compte.lire('donnees',true))}
+let minuteur;
+/* demarre(compte) apres connexion ; arrete() efface tout de l'ecran */
+self.App={
+ async demarre(m){moi=m;dire('Chargement des relevés…');try{await charge();dire('')}catch(x){dire(x.message)}
+  clearInterval(minuteur);minuteur=setInterval(()=>document.hidden||charge().catch(()=>{}),60000)},
+ arrete(){clearInterval(minuteur);moi=null;brut='';Object.assign(S,{suivis:{},rel:{},vus:{},ray:null,ind:null});obs.disconnect();$('vue').innerHTML='';$('nav').innerHTML='<b>Pilotage magasin</b>';if($('dl').open)$('dl').close()},
+ dire
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi)charge().catch(()=>{})});
 }
-</script>
-</body>
-</html>

@@ -1,27 +1,45 @@
 # Suivi Mercalys
 
-Code de l'app **Pilotage magasin**, un artefact Claude alimenté par 3 coworks qui lisent Mercalys.
-
-| Cowork (skill) | Suivi dans l'app | Rythme prévu |
-|---|---|---|
-| `mercalys-valorisation-stock` | `valorisation` : valeur du stock | chaque jour à 14 h |
-| `mercalys-stocks-non-vendus` | `nonvendus` : stock sans vente depuis 6 mois | chaque semaine |
-| `mercalys-marge-theorique-point-surbine` | `marge` : marge réalisée et point de surbine | chaque mois |
+Web app **Pilotage magasin** : valeur du stock, stock sans vente, marge et point de surbine, alimentée
+par 3 coworks qui lisent Mercalys. Accès réservé aux personnes invitées.
 
 ```
-Mercalys → cowork → Excel → scripts/releve.py → relevé JSON → base de l'artefact → page
+Mercalys → cowork → Excel → scripts/releve.py → base de l'artefact Claude (privé)
+        → synchronisation dans le cloud (scripts/envoyer.py) → web app
 ```
 
-- `index.html` : la page, identique à l'artefact publié. Elle se met à jour seule à chaque relevé.
-- `scripts/releve.py` : convertit l'Excel d'un cowork en relevé (Python 3 et openpyxl).
-- `ALIMENTATION.md` : ce que chaque cowork doit faire une fois son Excel terminé.
-- `tests/` : `python3 -m unittest discover tests`
+**Ce dépôt est public : n'y mettre aucun chiffre du magasin, aucune clé, aucun mot de passe.**
 
-**Ce dépôt est public : n'y mettre aucun chiffre du magasin.** Les relevés vivent uniquement dans la
-base de l'artefact, qui est privé. Le `.gitignore` écarte les Excel et les relevés.
+## Mise en ligne (Vercel)
 
-La page lit ses données par `claude.use('db')` : elle ne fonctionne donc que dans Claude. Ouverte
-ailleurs (GitHub Pages, Vercel, fichier local), elle s'affiche sans relevé.
+1. **Importer** ce dépôt : *Add New > Project*, sans rien changer aux réglages, puis *Deploy*.
+2. **Base de données** : onglet *Storage* du projet, *Create Database*, *Upstash for Redis*, région en
+   Europe, puis la relier au projet. Vercel ajoute lui-même `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+3. **Code d'installation** : *Settings > Environment Variables*, ajouter `CODE_INSTALLATION` avec une valeur
+   au hasard d'au moins 16 caractères.
+4. **Redéployer** (*Deployments > … > Redeploy*), ouvrir l'app et créer le premier compte avec ce code.
+   Le code ne sert qu'une fois : supprimer ensuite la variable.
+5. Dans l'app, page **Compte** : inviter les autres personnes et créer la clé des coworks.
 
-Pour modifier l'app : changer `index.html` ici, puis demander à Claude de republier l'artefact
-« Pilotage magasin » avec ce fichier. Un commit seul ne change pas la page publiée.
+## Sécurité
+
+- Pas d'inscription libre : un administrateur crée un lien d'invitation, à usage unique, valable 3 jours.
+- Mots de passe de 12 caractères au moins, stockés hachés (scrypt). Sessions, invitations et clé : seule
+  leur empreinte est stockée.
+- Session de 30 jours dans un cookie inaccessible aux scripts. Changer le mot de passe ou supprimer le
+  compte déconnecte tous les appareils.
+- Blocage de 15 minutes après 10 essais ratés. Journal des connexions et des envois.
+- Deux rôles : membre (consulter, cocher les articles) et administrateur.
+- La clé des coworks permet seulement d'envoyer des relevés, pas de les lire.
+- Les pages ne contiennent aucun chiffre avant la connexion et n'appellent aucun service tiers.
+
+## Le code
+
+| Dossier | Rôle |
+|---|---|
+| `public/` | la page : `app.js` (tableaux de bord), `compte.js` (connexion, comptes) |
+| `api/`, `lib/` | le serveur : droits, sessions, contrôle des relevés, base |
+| `scripts/` | `releve.py` (Excel → relevé) et `envoyer.py` (relevé → web app) |
+| `tests/` | `npm test` ; essai en local avec `node tests/serveur.js` |
+
+`ALIMENTATION.md` décrit l'envoi des relevés.
