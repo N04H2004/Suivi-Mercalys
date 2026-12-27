@@ -6,6 +6,7 @@ const jd=s=>{const [a,m,j]=String(s).split('-').map(Number);return new Date(a,m-
 const ecart=(a,b)=>Math.round((jd(b)-jd(a))/864e5),auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const AC={epicerie:'épicerie',sucree:'sucrée',salee:'salée',cremerie:'crèmerie',leger:'léger',surgeles:'surgelés',legumes:'légumes',destockage:'déstockage',boul:'boul.',pat:'pât.'};
 const lib=s=>{const t=String(s).replace(/^[\d ]+ - /,'').toLowerCase().replace(/[a-z]+/g,m=>AC[m]||m).replace('..','.');return ({'d.p.h.':'DPH'})[t]||(t.charAt(0).toUpperCase()+t.slice(1)).replace(/\bls\b/g,'LS').replace(/ emb\./,' emballée')};
+const MARQUE='<b><img src="/icones/logo.svg" alt="" width="36" height="36">Pilotage magasin</b>';
 const S={suivis:{},rel:{},vus:{},per:30,ray:null,ind:null};let moi=null,brut='';
 const suivis=()=>Object.entries(S.suivis).map(([id,x])=>({id,...x})).sort((a,b)=>(a.ordre||99)-(b.ordre||99));
 const R=id=>S.rel[id]||[],der=id=>R(id).at(-1);
@@ -85,7 +86,7 @@ function trace(){
 function simul(){const d=der('marge'),e=$('ind');if(!e||!d)return;S.ind=+e.value;const m=d.servie+d.point*(S.ind-100),g=(S.ind-d.indice)*d.pointEuros;$('iv').textContent=nf(S.ind,2)+' ('+nf(S.ind-100,2)+' points de surbine)';$('im').textContent=pc(m);$('ig').textContent=Math.abs(S.ind-d.indice)<.006?'0 €':sg(Math.round(g/1000)*1000,eur);$('jg').style.width=Math.max(0,(m-d.servie)/28*100)+'%'}
 function vus(){const d=der('nonvendus');if(!$('nvu')||!d)return;let n=0;d.liste.forEach(a=>{const v=!!S.vus[a.itm],k=$('k'+a.itm);n+=v;if(k){k.checked=v;$('t'+a.itm).classList.toggle('vu',v)}});$('nvu').textContent=nf(n)+' article'+(n>1?'s':'')+' marqué'+(n>1?'s':'')+' comme vu'+(n>1?'s':'')+' sur '+nf(d.liste.length)+'.'}
 function dessin(){
- const id=ici(),s=S.suivis[id];$('nav').innerHTML='<b>Pilotage magasin</b>'+[{id:'accueil',nom:'Accueil'},...suivis(),{id:'compte',nom:'Compte'}].map(x=>`<a href="#${esc(x.id)}" ${x.id===id?'aria-current="page"':''}>${esc(x.court||x.nom)}</a>`).join('');
+ const id=ici(),s=S.suivis[id];$('nav').innerHTML=MARQUE+[{id:'accueil',nom:'Accueil'},...suivis(),{id:'compte',nom:'Compte'}].map(x=>`<a href="#${esc(x.id)}" ${x.id===id?'aria-current="page"':''}>${esc(x.court||x.nom)}</a>`).join('');
  obs.disconnect();$('vue').hidden=id==='compte';$('compte').hidden=id!=='compte';if(id==='compte'){$('vue').innerHTML='';if(!$('compte').childElementCount)self.Compte.affiche();return}
  $('compte').innerHTML='';
  $('vue').innerHTML=id==='accueil'?V.accueil():(Object.hasOwn(V,id)&&id!=='autre'?V[id]:V.autre)({id,...s});trace();simul();vus()}
@@ -128,7 +129,7 @@ let minuteur;
 self.App={
  async demarre(m){moi=m;dire('Chargement des relevés…');try{await charge();dire('')}catch(x){dire(x.message)}
   clearInterval(minuteur);minuteur=setInterval(()=>document.hidden||charge().catch(()=>{}),30*60000)},
- arrete(){clearInterval(minuteur);moi=null;brut='';Object.assign(S,{suivis:{},rel:{},vus:{},ray:null,ind:null});obs.disconnect();$('vue').innerHTML='';$('nav').innerHTML='<b>Pilotage magasin</b>';if($('dl').open)$('dl').close()},
+ arrete(){clearInterval(minuteur);moi=null;brut='';Object.assign(S,{suivis:{},rel:{},vus:{},ray:null,ind:null});obs.disconnect();$('vue').innerHTML='';$('nav').innerHTML=MARQUE;if($('dl').open)$('dl').close()},
  dire
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&Date.now()-lu>5*60000)charge().catch(()=>{})});

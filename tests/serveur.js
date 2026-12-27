@@ -9,7 +9,7 @@ if (!process.env.DATABASE_URL) await essaiBase();
 process.env.CODE_INSTALLATION ||= 'code-essai-en-local';
 const racine = new URL('..', import.meta.url).pathname;
 const entetes = Object.fromEntries(JSON.parse(await readFile(join(racine, 'vercel.json'))).headers[0].headers.map(h => [h.key, h.value]));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:3000');
