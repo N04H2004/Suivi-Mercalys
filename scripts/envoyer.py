@@ -1,4 +1,4 @@
-"""Envoie des relevés à la web app Pilotage magasin.
+"""Envoie des relevés à la web app Pilotage.
 
   python3 -I envoyer.py https://<app>.vercel.app <suivi> FICHIER_CLE RELEVES
 

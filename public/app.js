@@ -6,7 +6,7 @@ const jd=s=>{const [a,m,j]=String(s).split('-').map(Number);return new Date(a,m-
 const ecart=(a,b)=>Math.round((jd(b)-jd(a))/864e5),auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const AC={epicerie:'épicerie',sucree:'sucrée',salee:'salée',cremerie:'crèmerie',leger:'léger',surgeles:'surgelés',legumes:'légumes',destockage:'déstockage',boul:'boul.',pat:'pât.'};
 const lib=s=>{const t=String(s).replace(/^[\d ]+ - /,'').toLowerCase().replace(/[a-z]+/g,m=>AC[m]||m).replace('..','.');return ({'d.p.h.':'DPH'})[t]||(t.charAt(0).toUpperCase()+t.slice(1)).replace(/\bls\b/g,'LS').replace(/ emb\./,' emballée')};
-const MARQUE='<b><img src="/icones/logo.svg" alt="" width="36" height="36">Pilotage magasin</b>';
+const MARQUE='<b><img src="/icones/logo.svg" alt="" width="36" height="36">Pilotage</b>';
 const S={suivis:{},rel:{},vus:{},per:30,ray:null,ind:null};let moi=null,brut='';
 const suivis=()=>Object.entries(S.suivis).map(([id,x])=>({id,...x})).sort((a,b)=>(a.ordre||99)-(b.ordre||99));
 const R=id=>S.rel[id]||[],der=id=>R(id).at(-1);

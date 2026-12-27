@@ -1,4 +1,4 @@
-"""Transforme l'Excel produit par un cowork Mercalys en relevé pour l'app « Pilotage magasin ».
+"""Transforme l'Excel produit par un cowork Mercalys en relevé pour l'app « Pilotage ».
 
   python3 -I releve.py valorisation "Historique valorisation - PDV XXXXX.xlsx" SORTIE [--tout]
   python3 -I releve.py nonvendus    "Stocks non vendus 6 mois - PDV XXXXX.xlsx" SORTIE

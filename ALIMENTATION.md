@@ -1,4 +1,4 @@
-# Du cowork à la web app Pilotage magasin
+# Du cowork à la web app Pilotage
 
 À suivre par un cowork **après** avoir terminé son Excel et ses contrôles. Rien ici ne touche à Mercalys.
 

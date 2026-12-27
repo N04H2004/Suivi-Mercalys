@@ -1,6 +1,6 @@
 # Suivi Mercalys
 
-Web app **Pilotage magasin** : valeur du stock, stock sans vente, marge et point de surbine, alimentée
+Web app **Pilotage** : valeur du stock, stock sans vente, marge et point de surbine, alimentée
 par 3 coworks qui lisent Mercalys. Accès réservé aux personnes invitées.
 
 ```
