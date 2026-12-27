@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pilotage</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e3d7e">
 <link rel="icon" href="/icones/logo.svg" type="image/svg+xml">
@@ -27,16 +27,16 @@ h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,40px);line-height:1.1}h2{font-size:
 </head>
 <body>
 <style>
-header{background:var(--head);color:#fff;padding:10px max(16px,3vw)}
+header{background:var(--head);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,3vw,env(safe-area-inset-right)) 10px max(16px,3vw,env(safe-area-inset-left))}
 nav{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
 nav b{display:flex;align-items:center;gap:10px;font-size:18px;margin-right:auto;padding:4px 0}nav a{color:#fff;text-decoration:none;padding:10px 0;min-height:44px}nav a[aria-current]{font-weight:700;box-shadow:inset 0 -3px #fff}
-main{max-width:1200px;margin:auto;padding:36px max(16px,3vw) 64px;display:grid;gap:40px}
+main{max-width:1200px;margin:auto;padding:36px max(16px,3vw,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,3vw,env(safe-area-inset-left));display:grid;gap:40px}
 #etat{padding:12px 16px;background:var(--warn);color:var(--warnink);border-radius:8px}#etat.ok{background:var(--tint);color:var(--ink)}#etat[hidden]{display:none}
 .vue{display:grid;gap:40px}.sec{display:grid;gap:14px;align-content:start}
 .tete{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end}.tete>:first-child{margin-right:auto;display:grid;gap:8px}.tete strong{display:block;font-size:28px;line-height:1.2}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
 .carte{background:var(--soft);border-radius:12px;padding:24px;display:grid;gap:14px;align-content:space-between}.carte:first-child{background:var(--tint)}.carte .v{font-size:44px;line-height:1;font-weight:700;white-space:nowrap}
-.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:44px}
 .lg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.lg h2{margin-right:auto}
 .r{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}.r .p{height:20px;display:flex;gap:2px}.r i{display:block;background:var(--bar)}.r i:last-child{border-radius:0 4px 4px 0}.r i.o{background:var(--or)}.r i.g{background:var(--gr)}.r .num{min-width:78px}
 .r .z{display:grid;height:20px;position:relative}.r .z i{position:absolute;top:0;bottom:0;border-radius:3px}.r .z::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--mut)}
@@ -50,7 +50,11 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#1757ac}
 .puce{display:inline-flex;gap:8px;align-items:center}.puce::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
 .vue[hidden]{display:none}.formu{display:grid;gap:16px;max-width:420px}.formu label{display:grid;gap:6px;font-weight:600}.formu input,.formu select{font:inherit;min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:inherit;width:100%}.formu .btn{justify-content:center}.err{color:var(--warnink);background:var(--warn);padding:10px 14px;border-radius:8px}.err:empty{display:none}.lien{overflow-wrap:anywhere}
 dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog::backdrop{background:#0008}dialog ol{padding-left:20px;display:grid;gap:10px}dialog pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:8px;font:inherit;margin:0}
-@media(max-width:600px){.r{grid-template-columns:96px minmax(0,1fr) auto;gap:8px;font-size:14px}.r .num{min-width:66px}.big{font-size:48px}}
+.et{display:none}
+@media(pointer:coarse){.clic{min-height:40px}}
+@media(min-width:820px){.cartes{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+@media(min-width:601px) and (max-width:1000px){.duo .r{grid-template-columns:minmax(96px,130px) minmax(0,1fr) auto}}
+@media(max-width:600px){nav{justify-content:space-between;gap:0 12px}nav b{flex-basis:100%}[data-per]{padding:0 12px}.arts :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}.arts td:first-child{width:100%;overflow-wrap:anywhere}.arts input{flex:none}.et{display:inline}.r{grid-template-columns:96px minmax(0,1fr) auto;gap:8px;font-size:14px}.r .num{min-width:66px}.big{font-size:48px}}
 </style>
 <header><nav id="nav"><b><img src="/icones/logo.svg" alt="" width="36" height="36">Pilotage</b></nav></header>
 <main>
