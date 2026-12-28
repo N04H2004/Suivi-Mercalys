@@ -135,3 +135,13 @@ test('un relevé identique renvoyé ne laisse pas de trace, un relevé corrigé 
   assert.deepEqual((await va('donnees', null, c)).releves.valorisation.map(r => r.valeur), [11]);
   assert.equal((await va('admin', null, c)).journal.filter(j => j.quoi.startsWith('Relevé')).length, 2);
 });
+
+test('la marge à date est facultative, mais contrôlée si elle est là', async () => {
+  const c = await installe(), rayons = [{ r: 'L', ca: 10, real: 2, theo: 3 }];
+  const m = { date: '2026-07-01', periode: 'x', valeur: 20, theorique: 21, margeRealisee: 2, margeTheorique: 3, ca: 10, servie: 19, indice: 110, point: 0.1, pointEuros: 1, rayons };
+  const aDate = { du: '2026-01-01', au: '2026-06-30', jours: 181, part: 0.5, marge: 1, ca: 5, rayons: [{ r: 'L', ca: 5, real: 1 }] };
+  const envoie = r => va('releve', { suivi: 'marge', releve: r }, c), lu = async () => (await va('donnees', null, c)).releves.marge[0];
+  await envoie(m); assert.deepEqual(await lu(), m);
+  await envoie({ ...m, aDate }); assert.deepEqual((await lu()).aDate, aDate);
+  assert.match((await envoie({ ...m, aDate: { ...aDate, part: 'x' } })).erreur, /aDate.part/);
+});

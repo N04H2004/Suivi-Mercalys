@@ -39,8 +39,10 @@ Champs communs : `date` (AAAA-MM-JJ, identique au nom du document) et `valeur` (
 |---|---|
 | `valorisation` | `heure, hors70, vente, marge, articles, negNb, negVal, rayons[{r, v, nb, nn, nv}]` |
 | `nonvendus` | `articles, base, direct, top50, ages[{n, base, direct, nb}], liste[{itm, lib, liv, st, t, v}]` |
-| `marge` | `periode, theorique, margeRealisee, margeTheorique, ca, servie, indice, point, pointEuros, rayons[{r, ca, real, theo}]` |
+| `marge` | `periode, theorique, margeRealisee, margeTheorique, ca, servie, indice, point, pointEuros, rayons[{r, ca, real, theo, cat}], aDate{du, au, jours, part, marge, ca, rayons[{r, ca, real}]}` |
 
+Marge : `valeur` est la marge théorique à date (depuis le 1er janvier, détail dans `aDate`), `theorique` le
+forecast 12 mois, `servie` la marge TAVR, `margeRealisee` et `ca` les 12 derniers mois.
 `servie`, `theorique` et la `valeur` de `marge` sont en pour cent (25,43 et non 0,2543).
 
 ## Ajouter un quatrième suivi

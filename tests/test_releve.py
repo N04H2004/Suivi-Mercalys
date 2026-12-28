@@ -67,24 +67,33 @@ class Releve(unittest.TestCase):
         self.assertEqual((d["valeur"], d["base"], d["direct"]), (21, 12, 9))
         self.assertEqual([a["lib"] for a in d["liste"]], ["C", "B", "A"])
 
-    def marge(self, taux):
+    def marge(self, realisee=250, janvier="01/01/2025", ca=600):
         vide = [None]
-        return {"Synthèse": [vide, ["Ventes nettes du 01/01/2025 au 31/12/2025, prix au 02/01/2026."], vide, vide,
-                             ["Marge", 260, 250], ["CA", 1000, 1000], ["Taux", 0.26, taux]],
+        return {"Synthèse": [vide, ["Ventes nettes du 01/07/2024 au 30/06/2025, prix au 01/07/2025."], vide, vide,
+                             ["Marge", 260, realisee], ["CA", 1000, 1000], ["Taux", 0.26, 0.25]],
                 "Point de surbine": [vide] * 4 + [["r", 0.25], ["s", 0.2], ["i", 110], ["e", 5], ["p", 10],
                                                   ["v", 0.5], ["eur", 5]],
-                "Par rayon": [vide] * 4 + [["40 46 - L", 1000, 250, 0, 0, 260], ["Total", 1000, 250, 0, 0, 260]]}
+                "Par rayon": [vide] * 4 + [["40 46 - L", 1000, 250, 0, 0, 260, 10, 1000], ["Total", 1000, 250, 0, 0, 260, 10, 1000]],
+                "À date": [vide, [f"Ventes nettes du {janvier} au 30/06/2025."], vide, ["Rayon"],
+                           ["40 46 - L", ca, 144, 0.24], ["Total", ca, 144, 0.24]]}
 
     def test_marge(self):
-        _, docs = self.lance("marge", self.marge(0.25))
-        d = docs["2026-01-02"]
-        self.assertEqual((d["valeur"], d["servie"], d["indice"], d["point"]), (25, 20, 110, 0.5))
-        self.assertEqual(d["rayons"], [{"r": "40 46 - L", "ca": 1000, "real": 250, "theo": 260}])
+        _, docs = self.lance("marge", self.marge())
+        d = docs["2025-07-01"]
+        self.assertEqual((d["valeur"], d["theorique"], d["servie"], d["indice"], d["point"]), (24, 26, 20, 110, 0.5))
+        self.assertEqual(d["rayons"], [{"r": "40 46 - L", "ca": 1000, "real": 250, "theo": 260, "cat": 1000}])
+        self.assertEqual(d["aDate"], {"du": "2025-01-01", "au": "2025-06-30", "jours": 181, "part": round(181 / 365, 6),
+                                      "marge": 144, "ca": 600, "rayons": [{"r": "40 46 - L", "ca": 600, "real": 144}]})
 
     def test_marge_non_recalculee(self):
-        r, docs = self.lance("marge", self.marge("=C5/C6"))
+        r, docs = self.lance("marge", self.marge("=B5"))
         self.assertIn("recalculer", r.stderr)
         self.assertEqual((r.returncode, docs), (1, {}))
+
+    def test_marge_a_date_mauvaise_periode(self):
+        r, docs = self.lance("marge", self.marge(janvier="01/02/2025"))
+        self.assertIn("1er janvier", r.stderr)
+        self.assertEqual(docs, {})
 
 
 if __name__ == "__main__":

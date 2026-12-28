@@ -115,6 +115,24 @@ def nonvendus(wb):
                  "top50": round(sum(x["v"] for x in liste[:50]), 2), "ages": ages, "liste": liste[:NB_ARTICLES]}
 
 
+def depuis_janvier(ws, debut12, fin12):
+    """Marge théorique à date : du 1er janvier à la fin des 12 mois. part : durée rapportée aux 12 mois."""
+    dates = [jour_fr(d) for d in re.findall(r"\d{2}/\d{2}/\d{4}", str(ws["A2"].value or ""))]
+    if dates != [D.date(fin12.year, 1, 1), fin12]:
+        arret("l'onglet À date doit aller du 1er janvier à la fin des 12 mois")
+    rayons = []
+    for i in range(5, ws.max_row + 1):
+        if ws[f"A{i}"].value in (None, "Total"):
+            break
+        rayons.append({"r": ws[f"A{i}"].value, "ca": round(nombre(ws, f"B{i}"), 2), "real": round(nombre(ws, f"C{i}"), 2)})
+    ca, total = (round(sum(r[c] for r in rayons), 2) for c in ("ca", "real"))
+    if ca <= 0:
+        arret("aucune vente dans l'onglet À date")
+    jours = (dates[1] - dates[0]).days + 1
+    return {"du": str(dates[0]), "au": str(dates[1]), "jours": jours, "part": round(jours / ((fin12 - debut12).days + 1), 6),
+            "marge": total, "ca": ca, "rayons": rayons}
+
+
 def marge(wb):
     s, p = feuille(wb, "Synthèse"), feuille(wb, "Point de surbine")
     if "Par rayon" not in wb.sheetnames:
@@ -127,13 +145,15 @@ def marge(wb):
         nom = wb["Par rayon"][f"A{i}"].value
         if nom in (None, "Total"):
             break
-        ca, real, theo = (round(nombre(wb["Par rayon"], f"{c}{i}"), 2) for c in "BCF")
-        rayons.append({"r": nom, "ca": ca, "real": real, "theo": theo})
+        ca, real, theo, cat = (round(nombre(wb["Par rayon"], f"{c}{i}"), 2) for c in "BCFH")
+        rayons.append({"r": nom, "ca": ca, "real": real, "theo": theo, "cat": cat})
     if not rayons:
         arret("aucun rayon dans l'onglet Par rayon")
+    a_date = depuis_janvier(feuille(wb, "À date"), jour_fr(dates[0]), jour_fr(dates[1]))
     yield jour_fr(dates[2]), {
         "periode": f"{dates[0]} au {dates[1]}",
-        "valeur": round(nombre(s, "C7") * 100, 4), "theorique": round(nombre(s, "B7") * 100, 4),
+        "valeur": round(a_date["marge"] / a_date["ca"] * 100, 4), "aDate": a_date,
+        "theorique": round(nombre(s, "B7") * 100, 4),
         "margeRealisee": round(nombre(s, "C5"), 2), "margeTheorique": round(nombre(s, "B5"), 2),
         "ca": round(nombre(s, "C6"), 2), "servie": round(nombre(p, "B6") * 100, 4),
         "indice": nombre(p, "B7"), "point": round(nombre(p, "B10"), 6),
