@@ -15,9 +15,9 @@ const val=(s,v)=>s.unite==='%'?pc(v):s.unite==='€'||!s.unite?eur(v):nf(v)+'\u0
 
 /* graphique en courbe : l'axe du temps est a l'echelle, un jour manque reste un vide */
 const obs=new ResizeObserver(es=>es.forEach(e=>e.target._d&&e.target._d()));
-function courbe(el,pts,f,h=300){
+function courbe(el,pts,f,ec=f,h=300){
  const bul=el.querySelector('.bul'),svg=el.querySelector('svg');let act=pts.length-1;
- const dit=i=>{const p=pts[i],q=pts[i-1];bul.innerHTML=`<strong>${esc(dd(p.d))}</strong> : ${esc(f(p.v))}`+(q?` <span class="mut">(${esc(sg(p.v-q.v,f===pc?pt:f))} depuis le ${esc(dc(q.d))})</span>`:'')};
+ const dit=i=>{const p=pts[i],q=pts[i-1];bul.innerHTML=`<strong>${esc(dd(p.d))}</strong> : ${esc(f(p.v))}`+(q?` <span class="mut">(${esc(sg(p.v-q.v,ec))} depuis le ${esc(dc(q.d))})</span>`:'')};
  const des=()=>{
   const w=Math.max(280,svg.clientWidth),g=62,b=30,t0=+jd(pts[0].d),t1=+jd(pts.at(-1).d),vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);
   const m=Math.max((hi-lo)*.2,Math.abs(hi)*.01)||1;lo-=m;hi+=m;const br=(hi-lo)/4,pw=10**Math.floor(Math.log10(br)),st=[1,2,5,10].map(k=>k*pw).find(k=>k>=br);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
@@ -89,7 +89,7 @@ function trace(){
  const id=ici(),c=$('c1');if(!c)return;let l=R(id).map(r=>({d:r.date,v:r.valeur}));const s=S.suivis[id];
  if(id==='valorisation'){if(S.ray)l=R(id).map(r=>({d:r.date,v:r.rayons.find(x=>x.r===S.ray)?.v})).filter(p=>p.v!=null);const fin=l.at(-1).d,n=l.length;l=l.filter(p=>ecart(p.d,fin)<S.per);
   $('ct').textContent=S.ray?lib(S.ray)+', jour après jour':'Évolution jour après jour';$('cn').textContent=n<2?'Un seul relevé pour l’instant : la courbe se dessinera à partir du deuxième.':n+' relevés enregistrés. Un jour sans relevé reste vide.'}
- courbe(c,l,v=>val(s,v))}
+ courbe(c,l,v=>val(s,v),s.unite==='%'?pt:undefined)}
 function simul(){const d=der('marge'),e=$('ind');if(!e||!d)return;S.ind=+e.value;const m=d.servie+d.point*(S.ind-100),g=(S.ind-d.indice)*d.pointEuros;$('iv').textContent=nf(S.ind,2)+' ('+nf(S.ind-100,2)+' points de surbine)';$('im').textContent=pc(m);$('ig').textContent=Math.abs(S.ind-d.indice)<.006?'0 €':sg(Math.round(g/1000)*1000,eur);$('jg').style.width=Math.max(0,(m-d.servie)/28*100)+'%'}
 function vus(){const d=der('nonvendus');if(!$('nvu')||!d)return;let n=0;d.liste.forEach(a=>{const v=!!S.vus[a.itm],k=$('k'+a.itm);n+=v;if(k){k.checked=v;$('t'+a.itm).classList.toggle('vu',v)}});$('nvu').textContent=nf(n)+' article'+(n>1?'s':'')+' marqué'+(n>1?'s':'')+' comme vu'+(n>1?'s':'')+' sur '+nf(d.liste.length)+'.'}
 function dessin(){
